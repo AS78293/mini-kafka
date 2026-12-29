@@ -11,7 +11,6 @@
 
 #include "common/bytes.h"
 #include "net/frame.h"
-#include "net/server.h"
 #include "net/socket.h"
 
 namespace {
@@ -43,13 +42,25 @@ struct Connection {
   mk::FileDescriptor server;
 };
 
+// Accepts one client and sends each of its frames straight back until it
+// disconnects or breaks the protocol.
+void echoOneClient(int listenFd) {
+  const mk::FileDescriptor client = mk::acceptClient(listenFd);
+  try {
+    while (const auto frame = mk::readFrame(client.get())) {
+      mk::writeFrame(client.get(), *frame);
+    }
+  } catch (const std::exception&) {
+  }
+}
+
 // The echo server on its own thread, with a client connected to it.
 class Echo : public ::testing::Test {
  protected:
   Echo() {
     mk::ignoreSigpipe();
     listener = mk::listenOnLoopback(0);
-    thread = std::thread{[this] { mk::echoOneClient(listener.socket.get()); }};
+    thread = std::thread{[this] { echoOneClient(listener.socket.get()); }};
     client = mk::connectToLoopback(listener.port);
   }
   ~Echo() override {

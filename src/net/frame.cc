@@ -15,7 +15,7 @@ namespace {
 
 void checkLength(std::size_t length) {
   if (length == 0 || length > kMaxFrameSize) {
-    throw BadFrameLength("bad frame length " + std::to_string(length));
+    throw BadFrameLength("bad frame length " + std::to_string(length), length);
   }
 }
 

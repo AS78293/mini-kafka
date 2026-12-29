@@ -11,12 +11,15 @@ target_compile_options(mk_warnings INTERFACE -Wall -Wextra -Wpedantic)
 
 # Add each new .cc file under src/ to this list.
 add_library(minikafka STATIC
+  src/broker/topic_manager.cc
+  src/client/client.cc
   src/common/bytes.cc
   src/common/crc32.cc
   src/common/file_descriptor.cc
   src/net/frame.cc
   src/net/server.cc
   src/net/socket.cc
+  src/protocol/request_handler.cc
   src/storage/log.cc
   src/storage/message.cc
 )
@@ -36,12 +39,14 @@ if(BUILD_TESTING)
 
   # Add each new test file to this list.
   add_executable(mk_tests
+    tests/broker_test.cc
     tests/bytes_test.cc
     tests/file_descriptor_test.cc
     tests/log_test.cc
     tests/message_test.cc
     tests/net_test.cc
     tests/recovery_test.cc
+    tests/topic_test.cc
   )
   target_link_libraries(mk_tests PRIVATE minikafka mk_warnings GTest::gtest_main)
 

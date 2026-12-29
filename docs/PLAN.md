@@ -145,30 +145,30 @@ The largest phase. Commit after each of its three parts. **CS246 ideas:** inheri
 
 **Part A: topics**
 
-- [ ] Write `Partition` as a thin wrapper around `Log`, with no lock yet
-- [ ] Check topic names
-- [ ] Create topics through a temporary folder and a rename, and load them at startup
-- [ ] Pick partitions with FNV-1a, or in turn when there is no key
+- [x] Write `Partition` as a thin wrapper around `Log`, with no lock yet
+- [x] Check topic names
+- [x] Create topics through a temporary folder and a rename, and load them at startup
+- [x] Pick partitions with FNV-1a, or in turn when there is no key
 
 **Part B: requests**
 
-- [ ] Write the `RequestHandler` base class and a factory that picks one by type
-- [ ] Write Produce and Fetch. Fetch ignores the wait time for now
-- [ ] Turn exceptions into status codes in the connection loop
+- [x] Write the `RequestHandler` base class and a factory that picks one by type
+- [x] Write Produce and Fetch. Fetch ignores the wait time for now
+- [x] Turn exceptions into status codes in the connection loop
 
 **Part C: client**
 
-- [ ] Replace the echo server with the real server, still one client at a time
-- [ ] Write `Client` with `produce` and `fetch`
+- [x] Replace the echo server with the real server, still one client at a time
+- [x] Write `Client` with `produce` and `fetch`
 
 **Tests**
 
-- [ ] The hash checks in section 8 pass
-- [ ] The example request in section 10 gives exactly the example response
-- [ ] **R1:** 1,000 sends give offsets with no gaps in each partition
-- [ ] **R2:** the same key goes to the same partition, also after a restart with a different `--partitions`
-- [ ] **R3:** fetching over TCP returns messages in order from any offset
-- [ ] **R8:** unknown type, cut-off body, extra bytes, oversized frame and bad topic names such as `../x` all fail safely, and a new client still works
+- [x] The hash checks in section 8 pass
+- [x] The example request in section 10 gives exactly the example response
+- [x] **R1:** 1,000 sends give offsets with no gaps in each partition
+- [x] **R2:** the same key goes to the same partition, also after a restart with a different `--partitions`
+- [x] **R3:** fetching over TCP returns messages in order from any offset
+- [x] **R8:** unknown type, cut-off body, extra bytes, oversized frame and bad topic names such as `../x` all fail safely, and a new client still works
 
 **Check yourself:** what would go wrong if two clients appended to one partition right now?
 

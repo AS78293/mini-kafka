@@ -15,7 +15,12 @@ inline constexpr std::size_t kMaxFrameSize = 2 << 20;  // 2 MiB
 // this, so the connection has to be closed.
 class BadFrameLength : public std::runtime_error {
  public:
-  using std::runtime_error::runtime_error;
+  BadFrameLength(const std::string& message, std::size_t length)
+      : std::runtime_error{message}, length_{length} {}
+  std::size_t length() const { return length_; }
+
+ private:
+  std::size_t length_;
 };
 
 // The other side closed the connection part way through a frame.
