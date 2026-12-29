@@ -78,18 +78,18 @@ cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 
 **Aahan writes:** `FileDescriptor`, `Log::append`, `Log::read`.
 
-- [ ] Write the move-only `FileDescriptor`
-- [ ] Write helpers that loop until all bytes are read or written, and retry on `EINTR`
-- [ ] Append messages and keep each byte position in the index
-- [ ] Read a message by offset
-- [ ] Cut the file back if a write fails
+- [x] Write the move-only `FileDescriptor`
+- [x] Write helpers that loop until all bytes are read or written, and retry on `EINTR`
+- [x] Append messages and keep each byte position in the index
+- [x] Read a message by offset
+- [x] Cut the file back if a write fails
 
 **Tests**
 
-- [ ] Moving a `FileDescriptor` leaves the old one empty, and the file closes once
-- [ ] Append 1,000 messages, then read from 0, 500 and 999
-- [ ] Reading at the end offset throws
-- [ ] A message over 1 MiB is refused and the log is unchanged
+- [x] Moving a `FileDescriptor` leaves the old one empty, and the file closes once
+- [x] Append 1,000 messages, then read from 0, 500 and 999
+- [x] Reading at the end offset throws
+- [x] A message over 1 MiB is refused and the log is unchanged
 
 **Check yourself:** why is the index updated only after the write succeeds?
 

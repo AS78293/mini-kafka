@@ -13,6 +13,8 @@ target_compile_options(mk_warnings INTERFACE -Wall -Wextra -Wpedantic)
 add_library(minikafka STATIC
   src/common/bytes.cc
   src/common/crc32.cc
+  src/common/file_descriptor.cc
+  src/storage/log.cc
   src/storage/message.cc
 )
 target_include_directories(minikafka PUBLIC src)
@@ -32,6 +34,8 @@ if(BUILD_TESTING)
   # Add each new test file to this list.
   add_executable(mk_tests
     tests/bytes_test.cc
+    tests/file_descriptor_test.cc
+    tests/log_test.cc
     tests/message_test.cc
   )
   target_link_libraries(mk_tests PRIVATE minikafka mk_warnings GTest::gtest_main)
