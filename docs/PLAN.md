@@ -121,19 +121,19 @@ cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 
 **Aahan writes:** `readFrame`, `writeFrame`, and the listen and connect code.
 
-- [ ] Reuse `FileDescriptor` for sockets
-- [ ] Listen on `127.0.0.1`, with port 0 support that reports the chosen port
-- [ ] Send and receive whole frames
-- [ ] Check the length limit before allocating
-- [ ] Ignore `SIGPIPE`
-- [ ] Write a temporary echo server that handles one client
+- [x] Reuse `FileDescriptor` for sockets
+- [x] Listen on `127.0.0.1`, with port 0 support that reports the chosen port
+- [x] Send and receive whole frames
+- [x] Check the length limit before allocating
+- [x] Ignore `SIGPIPE`
+- [x] Write a temporary echo server that handles one client
 
 **Tests**
 
-- [ ] A 1 MiB frame echoes back intact
-- [ ] A frame sent one byte at a time still arrives whole
-- [ ] Two frames sent in one write arrive as two frames
-- [ ] Closing the connection mid-frame is reported, with no crash or hang
+- [x] A 1 MiB frame echoes back intact
+- [x] A frame sent one byte at a time still arrives whole
+- [x] Two frames sent in one write arrive as two frames
+- [x] Closing the connection mid-frame is reported, with no crash or hang
 
 **Check yourself:** why can't one `recv` call be treated as one message?
 

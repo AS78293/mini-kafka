@@ -14,6 +14,9 @@ add_library(minikafka STATIC
   src/common/bytes.cc
   src/common/crc32.cc
   src/common/file_descriptor.cc
+  src/net/frame.cc
+  src/net/server.cc
+  src/net/socket.cc
   src/storage/log.cc
   src/storage/message.cc
 )
@@ -37,10 +40,12 @@ if(BUILD_TESTING)
     tests/file_descriptor_test.cc
     tests/log_test.cc
     tests/message_test.cc
+    tests/net_test.cc
     tests/recovery_test.cc
   )
   target_link_libraries(mk_tests PRIVATE minikafka mk_warnings GTest::gtest_main)
 
   include(GoogleTest)
-  gtest_discover_tests(mk_tests)
+  # The time limit turns a hung test into a failure.
+  gtest_discover_tests(mk_tests PROPERTIES TIMEOUT 60)
 endif()

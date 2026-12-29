@@ -90,7 +90,7 @@ mini-kafka/
     common/   file_descriptor, bytes, crc32
     storage/  message, log
     broker/   partition, topic_manager, offset_store
-    net/      frame, server
+    net/      socket, frame, server
     protocol/ protocol types, request handlers
     client/   client
   apps/       broker_main.cc, produce_main.cc, consume_main.cc
@@ -165,6 +165,8 @@ The index is a `std::vector<std::uint64_t>` holding the byte position of each me
 | An impossible length (under 4 or over the limit), or a key length that doesn't fit | Throw, for the same reason |
 
 Check `length` against the limit before allocating memory for it.
+
+**Known limit:** `length` has no checksum of its own. If disk damage or an outside edit makes a middle message's `length` run past the end of the file, but stay within the limit, it looks like an unfinished last message. Recovery then cuts that message **and every message after it**. A killed broker can't cause this, so we accept it rather than change the format.
 
 ## 8. Partitions and topics
 
