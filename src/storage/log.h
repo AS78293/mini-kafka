@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <stdexcept>
 #include <string_view>
 #include <vector>
 
@@ -10,11 +11,18 @@
 
 namespace mk {
 
+// Thrown when a log is damaged in a way that a crash can't explain.
+class CorruptLogError : public std::runtime_error {
+ public:
+  using std::runtime_error::runtime_error;
+};
+
 // The append-only file behind one partition. Not thread-safe.
 class Log {
  public:
-  // Opens or creates the file. Until recovery is written (phase 3), a file
-  // that already holds data is refused.
+  // Opens or creates the file and recovers it: an unfinished last message is
+  // cut off. Throws CorruptLogError, leaving the file untouched, if the damage
+  // is anywhere else.
   explicit Log(const std::filesystem::path& path);
 
   // Returns the new message's offset. If it throws, the log is unchanged.
@@ -26,6 +34,8 @@ class Log {
   std::uint64_t endOffset() const { return index_.size(); }
 
  private:
+  void recover(const std::filesystem::path& path);
+
   FileDescriptor file_;
   std::vector<std::uint64_t> index_;  // byte position of each message
   std::uint64_t size_ = 0;            // bytes of complete messages

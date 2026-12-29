@@ -10,9 +10,6 @@ namespace mk {
 
 namespace {
 
-// `length` counts the u32 key_length field, the key and the value.
-constexpr std::size_t kKeyLengthSize = 4;
-
 // The checksum covers the length field and everything after the checksum.
 // Those aren't next to each other in a message, so join them first.
 std::uint32_t checksumOf(std::string_view length, std::string_view body) {
@@ -22,6 +19,13 @@ std::uint32_t checksumOf(std::string_view length, std::string_view body) {
 }
 
 }  // namespace
+
+bool checksumMatches(std::string_view data) {
+  ByteReader reader{data};
+  const std::string_view lengthField = reader.getRaw(4);
+  const std::uint32_t checksum = reader.getU32();
+  return checksumOf(lengthField, reader.getRaw(reader.remaining())) == checksum;
+}
 
 std::string encodeMessage(std::string_view key, std::string_view value) {
   // Checked one at a time so that adding the two sizes can't overflow.
@@ -47,22 +51,19 @@ std::string encodeMessage(std::string_view key, std::string_view value) {
 Message decodeMessage(std::string_view data) {
   ByteReader reader{data};
   const std::string_view lengthField = reader.getRaw(4);
-  const std::uint32_t checksum = reader.getU32();
+  reader.getU32();  // the checksum, checked below
   const std::uint32_t length = ByteReader{lengthField}.getU32();
 
-  if (length < kKeyLengthSize || length > kKeyLengthSize + kMaxKeyValueSize) {
+  if (length < kMinMessageLength || length > kMaxMessageLength) {
     throw DecodeError("impossible message length");
   }
   if (length != reader.remaining()) {
     throw DecodeError("message length doesn't match the data");
   }
 
-  const std::string_view body = reader.getRaw(length);
-  if (checksumOf(lengthField, body) != checksum) {
-    throw DecodeError("bad checksum");
-  }
+  if (!checksumMatches(data)) throw DecodeError("bad checksum");
 
-  ByteReader fields{body};
+  ByteReader fields{reader.getRaw(length)};
   const std::string_view key = fields.getBytes();  // throws if it doesn't fit
   const std::string_view value = fields.getRaw(fields.remaining());
   return Message{std::string{key}, std::string{value}};

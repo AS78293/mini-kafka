@@ -37,6 +37,7 @@ if(BUILD_TESTING)
     tests/file_descriptor_test.cc
     tests/log_test.cc
     tests/message_test.cc
+    tests/recovery_test.cc
   )
   target_link_libraries(mk_tests PRIVATE minikafka mk_warnings GTest::gtest_main)
 

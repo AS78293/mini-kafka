@@ -99,17 +99,17 @@ cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 
 **Aahan writes:** the recovery scan.
 
-- [ ] Scan the file when a `Log` opens and rebuild the index
-- [ ] Cut off a half-written last message
-- [ ] Refuse to open a file damaged in the middle, naming the file and position
+- [x] Scan the file when a `Log` opens and rebuild the index
+- [x] Cut off a half-written last message
+- [x] Refuse to open a file damaged in the middle, naming the file and position
 
 **Tests**
 
-- [ ] Close and reopen: same messages, same end offset
-- [ ] **R6:** write 5 small messages, then for every length from 0 to the full size, cut a copy there and reopen it
-- [ ] After each cut, a new append gets the right offset and can be read
-- [ ] Changing a byte in the value of a middle message makes opening fail
-- [ ] A huge fake length doesn't cause a huge allocation
+- [x] Close and reopen: same messages, same end offset
+- [x] **R6:** write 5 small messages, then for every length from 0 to the full size, cut a copy there and reopen it
+- [x] After each cut, a new append gets the right offset and can be read
+- [x] Changing a byte in the value of a middle message makes opening fail
+- [x] A huge fake length doesn't cause a huge allocation
 
 **Check yourself:** why cut a bad last message but refuse a bad middle one?
 
