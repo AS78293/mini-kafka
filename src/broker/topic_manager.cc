@@ -54,11 +54,11 @@ std::uint64_t fnv1a(std::string_view data) {
   return hash;
 }
 
-Topic::Topic(const fs::path& folder, std::uint32_t count) {
+Topic::Topic(const fs::path& folder, std::uint32_t count, bool stopping) {
   partitions_.reserve(count);
   for (std::uint32_t i = 0; i < count; ++i) {
     partitions_.push_back(
-        std::make_unique<Partition>(partitionFile(folder, i)));
+        std::make_unique<Partition>(partitionFile(folder, i), stopping));
   }
 }
 
@@ -90,12 +90,19 @@ TopicManager::TopicManager(fs::path dataDir, std::uint32_t partitionCount)
 }
 
 Topic* TopicManager::find(std::string_view name) {
+  const std::lock_guard lock{mutex_};
+  return findLocked(name);
+}
+
+Topic* TopicManager::findLocked(std::string_view name) {
   const auto it = topics_.find(name);
   return it == topics_.end() ? nullptr : &it->second;
 }
 
 Topic& TopicManager::findOrCreate(const std::string& name) {
-  if (Topic* topic = find(name)) return *topic;
+  // Held from the check to the insert, so only one thread creates a topic.
+  const std::lock_guard lock{mutex_};
+  if (Topic* topic = findLocked(name)) return *topic;
   if (!validTopicName(name)) throw std::invalid_argument("bad topic name");
 
   // The folder can already exist if opening it failed last time.
@@ -114,10 +121,26 @@ Topic& TopicManager::findOrCreate(const std::string& name) {
   return load(name);
 }
 
+void TopicManager::stopWaiting() {
+  // Collect first and release mutex_: never hold two locks at once.
+  std::vector<Partition*> partitions;
+  {
+    const std::lock_guard lock{mutex_};
+    stopping_ = true;  // for topics created from now on
+    for (auto& [name, topic] : topics_) {
+      for (std::uint32_t i = 0; i < topic.partitionCount(); ++i) {
+        partitions.push_back(&topic.partition(i));
+      }
+    }
+  }
+  for (Partition* partition : partitions) partition->stopWaiting();
+}
+
 Topic& TopicManager::load(const std::string& name) {
   const fs::path folder = dataDir_ / name;
   // try_emplace builds the Topic in place, and only adds it if that worked.
-  return topics_.try_emplace(name, folder, countPartitions(folder))
+  return topics_
+      .try_emplace(name, folder, countPartitions(folder), stopping_)
       .first->second;
 }
 

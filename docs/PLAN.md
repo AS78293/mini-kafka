@@ -178,19 +178,19 @@ The largest phase. Commit after each of its three parts. **CS246 ideas:** inheri
 
 **Aahan writes:** the locking in `Partition` and `TopicManager`, and the thread per connection.
 
-- [ ] Start with one thread per connection and **no locks**. Run the R7 test in the `tsan` build and read the race report
-- [ ] Add a mutex to `Partition`
-- [ ] Add a mutex to `TopicManager`, so two clients creating the same topic get one topic
-- [ ] Write a clean `Server::stop()` that joins every thread
-- [ ] Join finished connection threads while running
+- [x] Start with one thread per connection and **no locks**. Run the R7 test in the `tsan` build and read the race report
+- [x] Add a mutex to `Partition`
+- [x] Add a mutex to `TopicManager`, so two clients creating the same topic get one topic
+- [x] Write a clean `Server::stop()` that joins every thread
+- [x] Join finished connection threads while running
 
 **Tests**
 
-- [ ] **R7:** 8 producers send 10,000 messages each, and all 80,000 are there exactly once
-- [ ] Eight clients create the same topic at once
-- [ ] **R8 again:** one client sends bad data while another keeps working
-- [ ] `stop()` returns while idle clients are connected
-- [ ] No ThreadSanitizer warnings
+- [x] **R7:** 8 producers send 10,000 messages each, and all 80,000 are there exactly once
+- [x] Eight clients create the same topic at once
+- [x] **R8 again:** one client sends bad data while another keeps working
+- [x] `stop()` returns while idle clients are connected
+- [x] No ThreadSanitizer warnings
 
 **Check yourself:** why must the end offset be read under the same lock as the append?
 
@@ -200,16 +200,16 @@ The largest phase. Commit after each of its three parts. **CS246 ideas:** inheri
 
 **Aahan writes:** the wait in `Partition`.
 
-- [ ] Wait until there is data, the deadline passes, or the broker stops
-- [ ] Notify waiting readers after each append
-- [ ] Make `stop()` wake all waiting readers
+- [x] Wait until there is data, the deadline passes, or the broker stops
+- [x] Notify waiting readers after each append
+- [x] Make `stop()` wake all waiting readers
 
 **Tests**
 
-- [ ] **R4:** a waiting fetch returns within 200 ms of a send
-- [ ] **R4:** a fetch with a 300 ms wait and no messages returns empty after about 300 ms
-- [ ] Several readers waiting on one partition all wake
-- [ ] `stop()` returns quickly while a fetch waits with a 30-second limit
+- [x] **R4:** a waiting fetch returns within 200 ms of a send
+- [x] **R4:** a fetch with a 300 ms wait and no messages returns empty after about 300 ms
+- [x] Several readers waiting on one partition all wake
+- [x] `stop()` returns quickly while a fetch waits with a 30-second limit
 
 **Check yourself:** why wait with a condition instead of just waiting for the notification?
 
@@ -219,16 +219,16 @@ The largest phase. Commit after each of its three parts. **CS246 ideas:** inheri
 
 **Aahan writes:** `OffsetStore`.
 
-- [ ] Save commits to `__offsets.log` and replay them at startup
-- [ ] Add the Commit and GetOffset handlers and client methods
+- [x] Save commits to `__offsets.log` and replay them at startup
+- [x] Add the Commit and GetOffset handlers and client methods
 
 **Tests**
 
-- [ ] **R5:** commit 5, restart the broker, and the next fetch starts at 5
-- [ ] Two groups on one topic don't affect each other
-- [ ] A group that never committed gets 0
-- [ ] Committing past the end offset fails
-- [ ] Processing a message and stopping before the commit gives the same message again
+- [x] **R5:** commit 5, restart the broker, and the next fetch starts at 5
+- [x] Two groups on one topic don't affect each other
+- [x] A group that never committed gets 0
+- [x] Committing past the end offset fails
+- [x] Processing a message and stopping before the commit gives the same message again
 
 **Check yourself:** what would be lost if the consumer committed before processing?
 
@@ -236,11 +236,11 @@ The largest phase. Commit after each of its three parts. **CS246 ideas:** inheri
 
 **New ideas:** end-to-end testing, measuring speed. **Design:** section 13.
 
-- [ ] Write `mk-broker`, `mk-produce` and `mk-consume`
-- [ ] Write a crash test script: send messages in a loop, record each acknowledged one, `kill -9` the broker, restart it, and check that every recorded message is there. Run it 20 times
-- [ ] Time the R7 test in an optimised build and write down messages per second
-- [ ] Check for leaks with `leaks --atExit -- <test program>`, since Apple's Clang doesn't include leak detection in its AddressSanitizer
-- [ ] Write a README: what it is, how to run it, the diagram, what you learned, measured speed
+- [x] Write `mk-broker`, `mk-produce` and `mk-consume`
+- [x] Write a crash test script: send messages in a loop, record each acknowledged one, `kill -9` the broker, restart it, and check that every recorded message is there. Run it 20 times
+- [x] Time the R7 test in an optimised build and write down messages per second
+- [x] Check for leaks with `leaks --atExit -- <test program>`, since Apple's Clang doesn't include leak detection in its AddressSanitizer
+- [x] Write a README: what it is, how to run it, the diagram, what you learned, measured speed
 
 **Demo:** run a producer and a consumer in two terminals. Kill the broker mid-stream, restart it, and restart the clients if they stopped. Show that no acknowledged message was lost.
 

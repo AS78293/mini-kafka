@@ -34,30 +34,75 @@ void drainBeforeClose(int fd) {
 
 }  // namespace
 
-Server::Server(TopicManager& topics, std::uint16_t port)
-    : topics_{topics}, listener_{listenOnLoopback(port)} {
+Server::Server(TopicManager& topics, OffsetStore& offsets, std::uint16_t port)
+    : topics_{topics}, offsets_{offsets}, listener_{listenOnLoopback(port)} {
   ignoreSigpipe();
+  acceptThread_ = std::thread{[this] { acceptLoop(); }};
 }
 
-void Server::run() {
+void Server::stop() {
+  stopping_ = true;
+  if (acceptThread_.joinable()) acceptThread_.join();
+  listener_.socket = {};  // refuse new connections
+  topics_.stopWaiting();
+
+  // Closing a socket doesn't reliably wake a thread blocked on it; shutting
+  // it down does.
+  for (auto& connection : connections_) {
+    ::shutdown(connection.socket.get(), SHUT_RDWR);
+  }
+  for (auto& connection : connections_) connection.thread.join();
+  connections_.clear();
+  connectionCount_ = 0;
+}
+
+void Server::acceptLoop() {
   while (!stopping_) {
-    // Wake every 200 ms to check the flag.
+    // Wake every 200 ms to check the flag and tidy up.
     pollfd entry{listener_.socket.get(), POLLIN, 0};
-    if (::poll(&entry, 1, 200) <= 0) continue;
+    const int ready = ::poll(&entry, 1, 200);
+    joinFinished();
+    if (ready <= 0) continue;
     try {
-      const FileDescriptor client = acceptClient(listener_.socket.get());
-      serve(client.get());
+      addConnection();
     } catch (const std::exception&) {
-      // Accepting failed, perhaps out of descriptors. Don't spin.
+      // Out of descriptors or threads. Don't spin.
       std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
   }
 }
 
+void Server::addConnection() {
+  FileDescriptor client = acceptClient(listener_.socket.get());
+  Connection& connection = connections_.emplace_back();
+  connection.socket = std::move(client);
+  try {
+    connection.thread = std::thread{[this, &connection] {
+      serve(connection.socket.get());
+      // Tell the client now; the descriptor is closed after the join.
+      ::shutdown(connection.socket.get(), SHUT_RDWR);
+      connection.done = true;
+    }};
+  } catch (...) {
+    connections_.pop_back();
+    throw;
+  }
+  connectionCount_ = connections_.size();
+}
+
+void Server::joinFinished() {
+  connections_.remove_if([](Connection& connection) {
+    if (!connection.done) return false;
+    connection.thread.join();
+    return true;
+  });
+  connectionCount_ = connections_.size();
+}
+
 void Server::serve(int client) {
   try {
     while (const auto request = readFrame(client)) {
-      writeFrame(client, handleRequest(*request, topics_));
+      writeFrame(client, handleRequest(*request, topics_, offsets_));
     }
   } catch (const BadFrameLength& e) {
     // The next frame can't be found, so reply and close.

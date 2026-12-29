@@ -5,7 +5,6 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <thread>
 #include <vector>
 
 #include "broker/topic_manager.h"
@@ -15,34 +14,19 @@
 #include "net/server.h"
 #include "net/socket.h"
 #include "temp_dir.h"
+#include "test_broker.h"
 
 namespace {
-
-// A broker on its own thread. Disconnect every client before destroying it.
-struct Broker {
-  Broker(const std::filesystem::path& data, std::uint32_t partitions)
-      : topics{data, partitions}, server{topics, 0}, thread{[this] {
-          server.run();
-        }} {}
-  ~Broker() {
-    server.stop();
-    thread.join();
-  }
-
-  mk::TopicManager topics;
-  mk::Server server;
-  std::thread thread;
-};
 
 class BrokerTest : public ::testing::Test {
  protected:
   void start(std::uint32_t partitions = 3) {
-    broker = std::make_unique<Broker>(dir.path(), partitions);
+    broker = std::make_unique<TestBroker>(dir.path(), partitions);
   }
   std::uint16_t port() const { return broker->server.port(); }
 
   TempDir dir;
-  std::unique_ptr<Broker> broker;
+  std::unique_ptr<TestBroker> broker;
 };
 
 std::string fromHex(std::string_view hex) {
@@ -254,7 +238,13 @@ TEST_F(BrokerTest, RejectsBadRequestBodies) {
           << name;
     }
     // Nothing above created anything, in or beside the data folder.
-    EXPECT_TRUE(std::filesystem::is_empty(dir.path()));
+    // The broker's own offsets file is all there is, and it is still empty.
+    std::vector<std::string> files;
+    for (const auto& entry : std::filesystem::directory_iterator{dir.path()}) {
+      files.push_back(entry.path().filename().string());
+    }
+    EXPECT_EQ(files, std::vector<std::string>{"__offsets.log"});
+    EXPECT_EQ(std::filesystem::file_size(dir.path() / "__offsets.log"), 0u);
     EXPECT_FALSE(std::filesystem::exists(dir.path().parent_path() / "x"));
 
     EXPECT_EQ(roundTrip(fd, good), mk::Status::kOk);

@@ -49,6 +49,12 @@ class Client {
                     std::uint64_t offset,
                     std::uint32_t maxMessages = kMaxFetchMessages,
                     std::uint32_t waitMs = 0);
+  // nextOffset is the next offset the group should read.
+  void commit(std::string_view group, std::string_view topic,
+              std::uint32_t partition, std::uint64_t nextOffset);
+  // 0 if the group has never committed.
+  std::uint64_t committedOffset(std::string_view group, std::string_view topic,
+                                std::uint32_t partition);
 
  private:
   // Sends a request and returns the body of an OK response.

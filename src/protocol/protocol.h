@@ -9,8 +9,8 @@ namespace mk {
 enum class RequestType : std::uint8_t {
   kProduce = 1,
   kFetch = 2,
-  kCommit = 3,     // phase 8
-  kGetOffset = 4,  // phase 8
+  kCommit = 3,
+  kGetOffset = 4,
 };
 
 enum class Status : std::uint8_t {
@@ -24,6 +24,7 @@ enum class Status : std::uint8_t {
 };
 
 inline constexpr std::uint32_t kMaxFetchMessages = 1000;
+inline constexpr std::uint32_t kMaxFetchWaitMs = 30'000;
 // Keys plus values in one fetch response, unless one message is all there is.
 inline constexpr std::size_t kMaxFetchBytes = 1 << 20;
 

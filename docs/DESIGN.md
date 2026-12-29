@@ -94,6 +94,7 @@ mini-kafka/
     protocol/ protocol types, request handlers
     client/   client
   apps/       broker_main.cc, produce_main.cc, consume_main.cc
+  scripts/    crash_test.py
   tests/
 ```
 
@@ -264,6 +265,8 @@ mk-produce  --topic orders [--key customer-42] --value "2 pizzas"
 mk-produce  --topic orders --stdin             (one message per line, no key)
 mk-consume  --topic orders --partition 0 --group kitchen
 ```
+
+`mk-produce` and `mk-consume` also take `--port` (default 9000). `mk-consume` prints one line per message: offset, key and value, separated by tabs.
 
 `mk-produce` prints the partition and offset. `mk-consume` asks for its committed offset, then loops: fetch, print, commit. If the topic doesn't exist yet, it retries every second. Only one consumer should read a given partition in a group; the broker doesn't enforce this.
 

@@ -11,6 +11,7 @@ target_compile_options(mk_warnings INTERFACE -Wall -Wextra -Wpedantic)
 
 # Add each new .cc file under src/ to this list.
 add_library(minikafka STATIC
+  src/broker/offset_store.cc
   src/broker/topic_manager.cc
   src/client/client.cc
   src/common/bytes.cc
@@ -25,6 +26,15 @@ add_library(minikafka STATIC
 )
 target_include_directories(minikafka PUBLIC src)
 target_link_libraries(minikafka PRIVATE mk_warnings)
+
+find_package(Threads REQUIRED)
+target_link_libraries(minikafka PUBLIC Threads::Threads)
+
+# The three commands, built as mk-broker, mk-produce and mk-consume.
+foreach(command broker produce consume)
+  add_executable(mk-${command} apps/${command}_main.cc)
+  target_link_libraries(mk-${command} PRIVATE minikafka mk_warnings)
+endforeach()
 
 include(CTest)
 if(BUILD_TESTING)
@@ -41,12 +51,15 @@ if(BUILD_TESTING)
   add_executable(mk_tests
     tests/broker_test.cc
     tests/bytes_test.cc
+    tests/concurrency_test.cc
     tests/file_descriptor_test.cc
     tests/log_test.cc
     tests/message_test.cc
     tests/net_test.cc
+    tests/offset_test.cc
     tests/recovery_test.cc
     tests/topic_test.cc
+    tests/waiting_test.cc
   )
   target_link_libraries(mk_tests PRIVATE minikafka mk_warnings GTest::gtest_main)
 

@@ -65,4 +65,27 @@ FetchResult Client::fetch(std::string_view topic, std::uint32_t partition,
   return result;
 }
 
+void Client::commit(std::string_view group, std::string_view topic,
+                    std::uint32_t partition, std::uint64_t nextOffset) {
+  ByteWriter request;
+  request.putU8(static_cast<std::uint8_t>(RequestType::kCommit));
+  request.putString(group);
+  request.putString(topic);
+  request.putU32(partition);
+  request.putU64(nextOffset);
+  call(request.data());
+}
+
+std::uint64_t Client::committedOffset(std::string_view group,
+                                      std::string_view topic,
+                                      std::uint32_t partition) {
+  ByteWriter request;
+  request.putU8(static_cast<std::uint8_t>(RequestType::kGetOffset));
+  request.putString(group);
+  request.putString(topic);
+  request.putU32(partition);
+  const std::string body = call(request.data());
+  return ByteReader{body}.getU64();
+}
+
 }  // namespace mk

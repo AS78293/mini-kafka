@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 
+#include "broker/offset_store.h"
 #include "broker/topic_manager.h"
 #include "common/bytes.h"
 #include "protocol/protocol.h"
@@ -39,13 +40,15 @@ class RequestHandler {
 
 // The factory. Returns nullptr for an unknown type.
 std::unique_ptr<RequestHandler> makeHandler(std::uint8_t type,
-                                            TopicManager& topics);
+                                            TopicManager& topics,
+                                            OffsetStore& offsets);
 
 // An error response: the status, then a string explaining it.
 std::string errorResponse(Status status, std::string_view message);
 
 // Turns one request frame into one response frame. Failures become error
 // responses, so nothing a client sends can escape as an exception.
-std::string handleRequest(std::string_view request, TopicManager& topics);
+std::string handleRequest(std::string_view request, TopicManager& topics,
+                          OffsetStore& offsets);
 
 }  // namespace mk

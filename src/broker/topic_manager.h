@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -23,7 +24,8 @@ std::uint64_t fnv1a(std::string_view data);
 class Topic {
  public:
   // Opens partitions 0 to count-1 in the folder.
-  Topic(const std::filesystem::path& folder, std::uint32_t count);
+  Topic(const std::filesystem::path& folder, std::uint32_t count,
+        bool stopping);
 
   std::uint32_t partitionCount() const {
     return static_cast<std::uint32_t>(partitions_.size());
@@ -40,7 +42,7 @@ class Topic {
 };
 
 // Owns every topic. Topics are never removed, so references stay valid for as
-// long as the manager does. NOT thread-safe yet (phase 6).
+// long as the manager does. Thread-safe.
 class TopicManager {
  public:
   // Loads the topics already in dataDir. New topics get partitionCount
@@ -53,12 +55,19 @@ class TopicManager {
   // name must satisfy validTopicName.
   Topic& findOrCreate(const std::string& name);
 
+  // Wakes all waiting reads; none will wait again. Used when stopping.
+  void stopWaiting();
+
  private:
+  // These expect mutex_ to be held (or no other threads to exist yet).
+  Topic* findLocked(std::string_view name);
   Topic& load(const std::string& name);
 
   std::filesystem::path dataDir_;
   std::uint32_t partitionCount_;
+  std::mutex mutex_;  // guards topics_ and the creation of topic folders
   std::map<std::string, Topic, std::less<>> topics_;
+  bool stopping_ = false;
 };
 
 }  // namespace mk
