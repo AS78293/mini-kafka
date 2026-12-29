@@ -1,4 +1,4 @@
-# Mini-Kafka build plan
+    # Mini-Kafka build plan
 
 Build in the order below. Each phase ends with passing tests and a commit. `DESIGN.md` has the exact formats and rules. Hours are estimates and add up to 16.
 
@@ -57,18 +57,18 @@ cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 
 **Aahan writes:** `ByteWriter`, `ByteReader`, `crc32`, `encodeMessage`, `decodeMessage`.
 
-- [ ] Write and read `u8`, `u16`, `u32`, `u64`, `string` and `bytes`
-- [ ] Make `ByteReader` throw instead of reading past the end
-- [ ] Compute CRC-32
-- [ ] Encode and decode a message
+- [x] Write and read `u8`, `u16`, `u32`, `u64`, `string` and `bytes`
+- [x] Make `ByteReader` throw instead of reading past the end
+- [x] Compute CRC-32
+- [x] Encode and decode a message
 
 **Tests**
 
-- [ ] CRC-32 of `123456789` is `0xCBF43926`
-- [ ] The `k1` / `hello` message matches the bytes in `DESIGN.md`
-- [ ] Empty key, empty value, and values containing zero bytes survive a round trip
-- [ ] Changing any single byte of an encoded message is detected
-- [ ] Reading from every truncated length throws
+- [x] CRC-32 of `123456789` is `0xCBF43926`
+- [x] The `k1` / `hello` message matches the bytes in `DESIGN.md`
+- [x] Empty key, empty value, and values containing zero bytes survive a round trip
+- [x] Changing any single byte of an encoded message is detected
+- [x] Reading from every truncated length throws
 
 **Check yourself:** why is the length included in the checksum?
 
